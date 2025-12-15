@@ -2,8 +2,9 @@
 #define PQCLEAN_KYBER512_AVX2_PARAMS_H
 
 
-
+// 多项式长度
 #define KYBER_N 256
+// 模数
 #define KYBER_Q 3329
 
 #define KYBER_SYMBYTES 32   /* size in bytes of hashes, and seeds */

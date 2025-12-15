@@ -209,7 +209,7 @@ void PQCLEAN_KYBER512_CLEAN_poly_invntt_tomont(poly *r) {
 /*************************************************
 * Name:        PQCLEAN_KYBER512_CLEAN_poly_basemul_montgomery
 *
-* Description: Multiplication of two polynomials in NTT domain
+* Description: Multiplication of two polynomials in NTT domain 把两个多项式在 NTT 域中“点乘”
 *
 * Arguments:   - poly *r: pointer to output polynomial
 *              - const poly *a: pointer to first input polynomial
@@ -233,6 +233,7 @@ void PQCLEAN_KYBER512_CLEAN_poly_basemul_montgomery(poly *r, const poly *a, cons
 **************************************************/
 void PQCLEAN_KYBER512_CLEAN_poly_tomont(poly *r) {
     size_t i;
+    // R^2 mod q
     const int16_t f = (1ULL << 32) % KYBER_Q;
     for (i = 0; i < KYBER_N; i++) {
         r->coeffs[i] = PQCLEAN_KYBER512_CLEAN_montgomery_reduce((int32_t)r->coeffs[i] * f);

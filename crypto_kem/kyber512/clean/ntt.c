@@ -58,7 +58,8 @@ const int16_t PQCLEAN_KYBER512_CLEAN_zetas[128] = {
 /*************************************************
 * Name:        fqmul
 *
-* Description: Multiplication followed by Montgomery reduction
+* Description: Multiplication followed by Montgomery reduction 
+                a * b后进行蒙哥马利约减
 *
 * Arguments:   - int16_t a: first factor
 *              - int16_t b: second factor
@@ -82,9 +83,13 @@ void PQCLEAN_KYBER512_CLEAN_ntt(int16_t r[256]) {
     int16_t t, zeta;
 
     k = 1;
+    //1个256ntt -> 2个128ntt -> 4个64ntt -> 8个32ntt -> 16个16ntt -> 32个8ntt -> 64个4ntt -> 128个2ntt
+    // log2(256) = 8 轮蝶形运算     
     for (len = 128; len >= 2; len >>= 1) {
+        // 每一轮中的多个蝶形运算
         for (start = 0; start < 256; start = j + len) {
             zeta = PQCLEAN_KYBER512_CLEAN_zetas[k++];
+            // 蝶形运算
             for (j = start; j < start + len; j++) {
                 t = fqmul(zeta, r[j + len]);
                 r[j + len] = r[j] - t;

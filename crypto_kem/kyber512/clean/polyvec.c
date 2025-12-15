@@ -129,7 +129,8 @@ void PQCLEAN_KYBER512_CLEAN_polyvec_invntt_tomont(polyvec *r) {
 * Name:        PQCLEAN_KYBER512_CLEAN_polyvec_basemul_acc_montgomery
 *
 * Description: Multiply elements of a and b in NTT domain, accumulate into r,
-*              and multiply by 2^-16.
+*              and multiply by 2^-16. 
+*              把a和b两个多项式向量在NTT域中相乘
 *
 * Arguments: - poly *r: pointer to output polynomial
 *            - const polyvec *a: pointer to first input vector of polynomials

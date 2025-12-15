@@ -24,6 +24,7 @@ int PQCLEAN_KYBER512_CLEAN_crypto_kem_keypair(uint8_t *pk,
         uint8_t *sk) {
     size_t i;
     PQCLEAN_KYBER512_CLEAN_indcpa_keypair(pk, sk);
+    // fo变换
     for (i = 0; i < KYBER_INDCPA_PUBLICKEYBYTES; i++) {
         sk[i + KYBER_INDCPA_SECRETKEYBYTES] = pk[i];
     }

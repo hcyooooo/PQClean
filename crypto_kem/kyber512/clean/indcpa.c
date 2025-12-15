@@ -204,33 +204,42 @@ void PQCLEAN_KYBER512_CLEAN_gen_matrix(polyvec *a, const uint8_t seed[KYBER_SYMB
 void PQCLEAN_KYBER512_CLEAN_indcpa_keypair(uint8_t pk[KYBER_INDCPA_PUBLICKEYBYTES],
         uint8_t sk[KYBER_INDCPA_SECRETKEYBYTES]) {
     unsigned int i;
+    // 存储公钥种子和噪声种子
     uint8_t buf[2 * KYBER_SYMBYTES];
+    // 让 publicseed 指向 buf 这块数据前半部分
     const uint8_t *publicseed = buf;
+    // 让 noiseseed 指向 buf 这块数据后半部分
     const uint8_t *noiseseed = buf + KYBER_SYMBYTES;
+    // 噪声采样时的“计数器”，保证每次从 noiseseed 派生的噪声多项式都不同
     uint8_t nonce = 0;
+    // 多项式向量
     polyvec a[KYBER_K], e, pkpv, skpv;
-
+    // 生成公钥种子和噪声种子
     randombytes(buf, KYBER_SYMBYTES);
     hash_g(buf, buf, KYBER_SYMBYTES);
-
+    // 生成矩阵 a
     gen_a(a, publicseed);
-
+    // 生成 s
     for (i = 0; i < KYBER_K; i++) {
         PQCLEAN_KYBER512_CLEAN_poly_getnoise_eta1(&skpv.vec[i], noiseseed, nonce++);
     }
+    // 生成 e
     for (i = 0; i < KYBER_K; i++) {
         PQCLEAN_KYBER512_CLEAN_poly_getnoise_eta1(&e.vec[i], noiseseed, nonce++);
     }
-
+    // 对 s 和 e 进行 NTT 变换，以便后续进行点乘
     PQCLEAN_KYBER512_CLEAN_polyvec_ntt(&skpv);
     PQCLEAN_KYBER512_CLEAN_polyvec_ntt(&e);
 
     // matrix-vector multiplication
+    // a × s 
     for (i = 0; i < KYBER_K; i++) {
+        // a 的每一行和 s 进行点乘
         PQCLEAN_KYBER512_CLEAN_polyvec_basemul_acc_montgomery(&pkpv.vec[i], &a[i], &skpv);
+        // 转回到系数域
         PQCLEAN_KYBER512_CLEAN_poly_tomont(&pkpv.vec[i]);
     }
-
+    // + e
     PQCLEAN_KYBER512_CLEAN_polyvec_add(&pkpv, &pkpv, &e);
     PQCLEAN_KYBER512_CLEAN_polyvec_reduce(&pkpv);
 
@@ -267,22 +276,25 @@ void PQCLEAN_KYBER512_CLEAN_indcpa_enc(uint8_t c[KYBER_INDCPA_BYTES],
     unpack_pk(&pkpv, seed, pk);
     PQCLEAN_KYBER512_CLEAN_poly_frommsg(&k, m);
     gen_at(at, seed);
-
+    // 生成 s'                                
     for (i = 0; i < KYBER_K; i++) {
         PQCLEAN_KYBER512_CLEAN_poly_getnoise_eta1(sp.vec + i, coins, nonce++);
     }
+    // 生成 e
     for (i = 0; i < KYBER_K; i++) {
         PQCLEAN_KYBER512_CLEAN_poly_getnoise_eta2(ep.vec + i, coins, nonce++);
     }
+    // 生成 e'
     PQCLEAN_KYBER512_CLEAN_poly_getnoise_eta2(&epp, coins, nonce++);
 
     PQCLEAN_KYBER512_CLEAN_polyvec_ntt(&sp);
 
     // matrix-vector multiplication
+    // A^T × s
     for (i = 0; i < KYBER_K; i++) {
         PQCLEAN_KYBER512_CLEAN_polyvec_basemul_acc_montgomery(&b.vec[i], &at[i], &sp);
     }
-
+    // 
     PQCLEAN_KYBER512_CLEAN_polyvec_basemul_acc_montgomery(&v, &pkpv, &sp);
 
     PQCLEAN_KYBER512_CLEAN_polyvec_invntt_tomont(&b);
